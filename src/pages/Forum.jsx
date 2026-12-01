@@ -1133,8 +1133,18 @@ export default function Forum() {
     if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) {
       setMobileTab("feed");
       requestAnimationFrame(() => {
-        const composer = document.getElementById("forum-compose-sidebar");
-        if (composer) composer.scrollIntoView({ behavior: "smooth", block: "start" });
+        // Aim at the compose CARD, not the sidebar that holds it: the sidebar
+        // starts with the rank card, so scrolling to its top left the user
+        // staring at "Earn chips & rank up" with no composer in sight.
+        // scrollIntoView also scrolls every scrollable ancestor, which matters
+        // here because the sidebar is itself a nested scroll container.
+        const card = document.getElementById("forum-compose-card");
+        const target = card || document.getElementById("forum-compose-sidebar");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+        // Put the cursor where the user is meant to type. Signed-out visitors
+        // have no field — they get the sign-in prompt instead — so this is a
+        // best effort, not a guarantee.
+        document.getElementById("forum-compose-title")?.focus({ preventScroll: true });
       });
       return;
     }
@@ -1662,6 +1672,20 @@ export default function Forum() {
                       )}
                     </div>
                     <SortTabs active={sortBy} onChange={setSortBy} />
+
+                    {/* Desktop's only way to start a thread was the composer
+                        in the right-hand sidebar, roughly 1000px down the
+                        page — the compose FAB is lg:hidden and the mobile
+                        sheet is too. So on a laptop the forum looked like it
+                        had no "new discussion" button at all. */}
+                    <button
+                      type="button"
+                      onClick={openDiscussionComposer}
+                      className="hidden h-11 shrink-0 items-center justify-center gap-2 border border-primary bg-primary px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground transition-colors hover:bg-primary/90 lg:inline-flex"
+                    >
+                      <MessageSquare className="h-3.5 w-3.5" />
+                      New Discussion
+                    </button>
                   </div>
 
                   {/* Categories collapsed into a sticky horizontal rail on mobile, flex on desktop */}

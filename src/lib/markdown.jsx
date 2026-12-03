@@ -10,6 +10,13 @@ import { safeUserHref } from "@/lib/safe-url";
  *   [link text](url)  > blockquote  - / * list items
  *   ## heading  ### smaller heading  ![alt](https://image-url)
  *   Blank lines → paragraph breaks, line breaks preserved.
+ *
+ *   Block spacing is 16px (my-4) on paragraphs, lists and quotes. It has to
+ *   beat the 28px line-height by enough to read as a break: at the old 4px a
+ *   paragraph break opened a 32px gap where an ordinary wrapped line already
+ *   took 28px, so authors wrote blank lines and saw one solid slab of text.
+ *   Headings keep a bigger gap above (mt-6) and a tight one below (mb-2), so
+ *   a heading sits with the text it introduces.
  */
 
 /* ── Inline parsing ──────────────────────────────────────── */
@@ -169,7 +176,7 @@ function parseBlock(block, blockIndex) {
     return (
       <blockquote
         key={`bq${blockIndex}`}
-        className="border-l-2 border-primary/40 pl-3 text-muted-foreground italic my-2"
+        className="border-l-2 border-primary/40 pl-3 text-muted-foreground italic my-4"
       >
         {parseInline(inner)}
       </blockquote>
@@ -179,7 +186,7 @@ function parseBlock(block, blockIndex) {
   // Unordered list: every line starts with - or *  (followed by space)
   if (lines.every((l) => /^\s*[-*]\s/.test(l))) {
     return (
-      <ul key={`ul${blockIndex}`} className="list-disc pl-5 my-2 space-y-0.5">
+      <ul key={`ul${blockIndex}`} className="list-disc pl-5 my-4 space-y-0.5">
         {lines.map((l, li) => (
           <li key={li} className="text-[15px] leading-7 text-slate-100">
             {parseInline(l.replace(/^\s*[-*]\s/, ""))}
@@ -197,7 +204,7 @@ function parseBlock(block, blockIndex) {
   });
 
   return (
-    <p key={`p${blockIndex}`} className="text-[15px] leading-7 text-slate-100 my-1">
+    <p key={`p${blockIndex}`} className="text-[15px] leading-7 text-slate-100 my-4">
       {elements}
     </p>
   );
